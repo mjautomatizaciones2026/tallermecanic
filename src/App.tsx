@@ -49,7 +49,6 @@ function Page() {
         <>
       <section className="hero" id="inicio">
         <div className="hero-bg" aria-hidden="true" />
-        <img className="hero-photo" src="/workshop.png" alt={t("location_title")} />
         <div className="hero-inner">
           <div className="hero-text">
           <p className="eyebrow">{t("eyebrow")}</p>

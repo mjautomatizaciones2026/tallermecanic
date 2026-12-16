@@ -53,29 +53,19 @@ a { color: inherit; }
   display: flex;
   align-items: center;
 }
-/* Fondo: la misma foto, desenfocada y oscurecida, para que no queden huecos a los lados */
+/* Fondo: foto del taller a pantalla completa, con el texto encima */
 .hero-bg {
   position: absolute;
-  inset: -40px;
-  background: url(/workshop.png) center / cover no-repeat;
-  filter: blur(26px) brightness(0.55);
-}
-/* Foto completa, sin recortes, a la derecha */
-.hero-photo {
-  position: absolute;
-  top: 0;
-  right: 0;
-  height: 100%;
-  width: 62%;
-  object-fit: contain;
-  object-position: right center;
+  inset: 0;
+  background: url(/hero-garage.jpg) center / cover no-repeat;
+  filter: brightness(0.6);
 }
 /* Degradado para que el texto se lea sobre la foto */
 .hero::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgba(27, 33, 40, 0.92) 0%, rgba(27, 33, 40, 0.6) 40%, rgba(27, 33, 40, 0) 70%);
+  background: linear-gradient(90deg, rgba(27, 33, 40, 0.7) 0%, rgba(27, 33, 40, 0.35) 50%, rgba(27, 33, 40, 0.15) 100%);
   pointer-events: none;
 }
 .hero-inner {
@@ -202,9 +192,7 @@ a { color: inherit; }
   .site-header { padding: 12px 16px; }
   .site-header nav { display: none; }
   .hero { min-height: 0; display: block; }
-  .hero-photo { position: relative; width: 100%; height: auto; max-height: 340px; }
-  .hero-bg { filter: blur(20px) brightness(0.4); }
-  .hero::after { display: none; }
+  .hero-bg { filter: brightness(0.45); }
   .hero-inner { padding: 40px 20px; }
   .steps-inner { grid-template-columns: 1fr; padding: 20px; }
   .visit { grid-template-columns: 1fr; }

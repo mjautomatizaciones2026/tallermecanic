@@ -63,7 +63,7 @@ const dict = {
     b_saved: "Reserva guardada. El taller la verá y te confirmará por WhatsApp.",
     b_error: "No hemos podido guardar la reserva. Inténtalo de nuevo.",
     b_load_error: "No podemos cargar los huecos ahora mismo. Inténtalo más tarde.",
-    nav_panel: "Área del mecánico",
+    nav_panel: "Área del taller",
   },
   ca: {
     nav_repairs: "Reparacions",
@@ -125,7 +125,7 @@ const dict = {
     b_saved: "Reserva guardada. El taller la veurà i t’ho confirmarà per WhatsApp.",
     b_error: "No hem pogut guardar la reserva. Torna-ho a provar.",
     b_load_error: "Ara mateix no podem carregar els buits. Torna-ho a provar més tard.",
-    nav_panel: "Àrea del mecànic",
+    nav_panel: "Àrea del taller",
   },
 } as const;
 

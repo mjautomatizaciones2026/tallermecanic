@@ -43,7 +43,7 @@ function Login() {
 
   return (
     <section className="section panel-login">
-      <h2>Área del mecánico</h2>
+      <h2>Área del taller</h2>
       <p className="section-lead">Acceso privado para el taller.</p>
       <form className="login-form" onSubmit={submit}>
         <input type="email" placeholder="Email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />
