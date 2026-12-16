@@ -179,3 +179,17 @@ a { color: inherit; }
   .visit { grid-template-columns: 1fr; }
   .section { padding: 40px 20px; }
 }
+
+/* Selector de idioma */
+.header-right { display: flex; align-items: center; gap: 14px; }
+.lang { display: inline-flex; border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 8px; overflow: hidden; }
+.lang button {
+  background: transparent; color: #fff; border: 0; padding: 7px 11px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; opacity: 0.75;
+}
+.lang button.is-on { background: #fff; color: var(--dark); opacity: 1; }
+
+/* Ubicación con foto al final */
+.location-photo {
+  display: block; width: 100%; max-height: 520px; object-fit: cover; object-position: center 30%;
+  border-radius: var(--radius); margin-top: 28px;
+}

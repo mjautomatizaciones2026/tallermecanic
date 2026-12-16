@@ -12,6 +12,7 @@ export type Service = {
   price: string;
   note: string;
   duration: { kind: "minutes"; minutes: number } | { kind: "days"; days: number };
+  ca?: { category: string; name: string; note: string };
 };
 
 export type Booking = { bay: number; start: Date; end: Date };
