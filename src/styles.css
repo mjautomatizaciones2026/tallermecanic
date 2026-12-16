@@ -58,8 +58,7 @@ a { color: inherit; }
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(270deg, rgba(27, 33, 40, 0.82) 0%, rgba(27, 33, 40, 0.5) 55%, rgba(27, 33, 40, 0.35) 100%),
-    url(/hero-garage.jpg) center / cover no-repeat;
+    linear-gradient(270deg, rgba(27, 33, 40, 0.82) 0%, rgba(27, 33, 40, 0.5) 55%, rgba(27, 33, 40, 0.35) 100%);
 }
 /* Foto del Porsche con los mecánicos, a la izquierda */
 .hero-side {
