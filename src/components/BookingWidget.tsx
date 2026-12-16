@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   addDays,
   daysWindow,
@@ -11,29 +11,9 @@ import {
   type Booking,
   type Service,
 } from "../lib/capacity";
-import { services, shop } from "../config";
+import { services } from "../config";
 import { useLang } from "../lang";
-
-// Demo: las reservas se guardan en este navegador. En producción deben vivir en un
-// servidor compartido, porque si no cada cliente vería un aforo distinto.
-const KEY = "taller-demo-bookings";
-
-function loadBookings(): Booking[] {
-  try {
-    const raw = JSON.parse(localStorage.getItem(KEY) ?? "[]") as { bay: number; start: string; end: string }[];
-    return raw.map((b) => ({ bay: b.bay, start: new Date(b.start), end: new Date(b.end) }));
-  } catch {
-    return [];
-  }
-}
-
-function saveBookings(list: Booking[]) {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(list));
-  } catch {
-    /* sin almacenamiento */
-  }
-}
+import { createBooking, fetchBusy, uploadFicha } from "../lib/remote";
 
 const svcName = (s: Service, ca: boolean) => (ca && s.ca ? s.ca.name : s.name);
 const svcNote = (s: Service, ca: boolean) => (ca && s.ca ? s.ca.note : s.note);
@@ -45,13 +25,29 @@ export function BookingWidget() {
   const dayFmt = useMemo(() => new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric", month: "short" }), [locale]);
   const timeFmt = useMemo(() => new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" }), [locale]);
 
-  const [bookings, setBookings] = useState<Booking[]>(loadBookings);
+  const [bookings, setBookings] = useState<Booking[]>([]);
+  const [loadError, setLoadError] = useState(false);
   const [serviceId, setServiceId] = useState<string>(services[0].id);
   const [dayIndex, setDayIndex] = useState<number>(0);
   const [slot, setSlot] = useState<Date | null>(null);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [brand, setBrand] = useState("");
+  const [model, setModel] = useState("");
+  const [plate, setPlate] = useState("");
+  const [file, setFile] = useState<File | null>(null);
+  const [privacy, setPrivacy] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetchBusy()
+      .then((list) => {
+        setBookings(list);
+        setLoadError(false);
+      })
+      .catch(() => setLoadError(true));
+  }, []);
 
   const service = services.find((s) => s.id === serviceId)!;
   const categories = Array.from(new Set(services.map((s) => s.category)));
@@ -69,8 +65,15 @@ export function BookingWidget() {
   );
   const win = service.duration.kind === "days" ? daysWindow(schedule, bookings, service.duration.days, selectedDay) : null;
 
+  const vehicleOk = brand.trim().length > 1 && model.trim().length > 0 && plate.trim().length >= 4;
   const canConfirm =
-    name.trim().length > 1 && phone.trim().length >= 6 && (service.duration.kind === "days" ? win !== null : slot !== null);
+    !busy &&
+    name.trim().length > 1 &&
+    phone.trim().length >= 6 &&
+    vehicleOk &&
+    file !== null &&
+    privacy &&
+    (service.duration.kind === "days" ? win !== null : slot !== null);
 
   function pickService(id: string) {
     setServiceId(id);
@@ -83,8 +86,8 @@ export function BookingWidget() {
     setSlot(null);
   }
 
-  function confirm() {
-    if (!canConfirm) return;
+  async function confirm() {
+    if (!canConfirm || !file) return;
     const start = service.duration.kind === "days" ? win!.start : slot!;
     const end = service.duration.kind === "days" ? win!.end : new Date(slot!.getTime() + service.duration.minutes * 60_000);
     const next = reserve(schedule, bookings, start, end);
@@ -92,18 +95,36 @@ export function BookingWidget() {
       setNotice(t("b_taken"));
       return;
     }
-    saveBookings(next);
-    setBookings(next);
-
-    const when =
-      service.duration.kind === "days"
-        ? t("b_when_days", { d: dayFmt.format(start), t: timeFmt.format(start), e: dayFmt.format(end) })
-        : t("b_when_time", { day: dayFmt.format(start), time: timeFmt.format(start) });
-    const svc = svcName(service, isCa);
-    const text = t("b_msg", { svc, when, name: name.trim(), phone: phone.trim() });
-    window.open(`https://wa.me/${shop.whatsapp}?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
-    setNotice(t("b_sent", { svc, when }));
-    setSlot(null);
+    const bay = next[next.length - 1].bay;
+    setBusy(true);
+    try {
+      const id = crypto.randomUUID();
+      const ficha_path = await uploadFicha(id, file);
+      await createBooking({
+        id,
+        service_id: service.id,
+        service_name: svcName(service, false),
+        starts_at: start.toISOString(),
+        ends_at: end.toISOString(),
+        bay,
+        customer_name: name.trim(),
+        customer_phone: phone.trim(),
+        vehicle_brand: brand.trim(),
+        vehicle_model: model.trim(),
+        plate: plate.trim().toUpperCase(),
+        ficha_path,
+        privacy_accepted: true,
+      });
+      setBookings(next);
+      setSlot(null);
+      setFile(null);
+      setPrivacy(false);
+      setNotice(t("b_saved"));
+    } catch {
+      setNotice(t("b_error"));
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -130,6 +151,7 @@ export function BookingWidget() {
 
       <div className="booking-step">
         <h3>{t("b_step2")}</h3>
+        {loadError && <p className="muted">{t("b_load_error")}</p>}
         <div className="day-row">
           {days.map((d, i) => (
             <button
@@ -175,11 +197,35 @@ export function BookingWidget() {
 
       <div className="booking-step">
         <h3>{t("b_step4")}</h3>
-        <div className="form-row">
+        <div className="form-grid">
           <input placeholder={t("b_name")} value={name} onChange={(e) => setName(e.target.value)} />
           <input placeholder={t("b_phone")} inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
+          <input placeholder={t("b_brand")} value={brand} onChange={(e) => setBrand(e.target.value)} />
+          <input placeholder={t("b_model")} value={model} onChange={(e) => setModel(e.target.value)} />
+          <input placeholder={t("b_plate")} value={plate} onChange={(e) => setPlate(e.target.value)} />
+        </div>
+      </div>
+
+      <div className="booking-step">
+        <h3>{t("b_step5")}</h3>
+        <p className="muted">{t("b_ficha_help")}</p>
+        <label className="ficha-btn">
+          <input
+            type="file"
+            accept="image/*"
+            capture="environment"
+            className="visually-hidden"
+            onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+          />
+          {file ? t("b_ficha_done", { name: file.name }) : t("b_ficha_take")}
+        </label>
+        <label className="privacy">
+          <input type="checkbox" checked={privacy} onChange={(e) => setPrivacy(e.target.checked)} />
+          <span>{t("b_privacy")}</span>
+        </label>
+        <div className="form-row">
           <button type="button" className="btn-primary" disabled={!canConfirm} onClick={confirm}>
-            {t("b_confirm")}
+            {busy ? t("b_sending") : t("b_confirm")}
           </button>
         </div>
         {notice && <p className="notice">{notice}</p>}
@@ -187,3 +233,4 @@ export function BookingWidget() {
     </div>
   );
 }
+

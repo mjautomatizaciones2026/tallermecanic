@@ -1,6 +1,8 @@
 import { BookingWidget } from "./components/BookingWidget";
 import { reviews, shop } from "./config";
 import { LangProvider, useLang } from "./lang";
+import { MechanicPanel } from "./components/MechanicPanel";
+import { useEffect, useState } from "react";
 
 const wa = (text: string) => `https://wa.me/${shop.whatsapp}?text=${encodeURIComponent(text)}`;
 
@@ -15,6 +17,13 @@ export function App() {
 function Page() {
   const { t, lang, setLang } = useLang();
   const hours = shop.hours[lang];
+  const [hash, setHash] = useState(window.location.hash);
+  useEffect(() => {
+    const onHash = () => setHash(window.location.hash);
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+  const isPanel = hash === "#panel";
 
   return (
     <>
@@ -25,6 +34,7 @@ function Page() {
           <a href="#reserva">{t("nav_book")}</a>
           {reviews.length > 0 && <a href="#opiniones">{t("nav_reviews")}</a>}
           <a href="#ubicacion">{t("nav_location")}</a>
+          <a href="#panel">{t("nav_panel")}</a>
         </nav>
         <div className="header-right">
           <div className="lang" role="group" aria-label={t("lang_label")}>
@@ -35,6 +45,8 @@ function Page() {
         </div>
       </header>
 
+      {isPanel ? <MechanicPanel /> : (
+        <>
       <section className="hero" id="inicio">
         <div className="hero-bg" aria-hidden="true" />
         <img className="hero-photo" src="/workshop.png" alt={t("location_title")} />
@@ -103,6 +115,9 @@ function Page() {
           )}
         </div>
       </section>
+
+        </>
+      )}
 
       <footer className="site-footer">
         <span>{shop.name} · {shop.city}</span>

@@ -224,3 +224,48 @@ a { color: inherit; }
   display: block; width: 100%; max-height: 620px; object-fit: contain; background: #e9ecef;
   border-radius: var(--radius); margin-top: 28px;
 }
+
+/* Formulario de reserva: datos del vehículo y ficha técnica */
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+.form-grid input { width: 100%; padding: 12px 14px; border-radius: 8px; border: 1px solid var(--line); font: inherit; background: #fff; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ficha-btn {
+  display: inline-block; margin-top: 6px; padding: 12px 18px; border-radius: 8px;
+  background: var(--dark); color: #fff; font-weight: 700; cursor: pointer;
+}
+.privacy { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0; font-size: 14px; color: var(--muted); }
+.privacy input { margin-top: 3px; }
+.notice.warn { background: #fdf1e6; color: #7a3d00; }
+
+/* Área del mecánico */
+.panel-login .login-form { display: grid; gap: 10px; max-width: 380px; }
+.login-form input { padding: 12px 14px; border-radius: 8px; border: 1px solid var(--line); font: inherit; }
+.panel-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+.panel-tools { display: flex; gap: 8px; flex-wrap: wrap; }
+.panel-tools select, .actions select { padding: 9px 10px; border-radius: 8px; border: 1px solid var(--line); font: inherit; background: #fff; }
+.btn-ghost.dark { color: var(--ink); border-color: var(--line); background: #fff; }
+.btn-ghost.small { padding: 8px 12px; font-size: 13px; }
+.occupancy { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 20px 0; }
+.occ-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; display: grid; gap: 6px; }
+.occ-card span { color: var(--muted); font-size: 13px; }
+.bar { height: 8px; background: var(--bg); border-radius: 99px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--accent); }
+.day-group { margin-top: 22px; }
+.day-group h3 { text-transform: capitalize; margin: 0 0 10px; }
+.booking-row {
+  display: grid; grid-template-columns: 130px 1fr auto; gap: 16px; align-items: center;
+  background: var(--card); border: 1px solid var(--line); border-left: 5px solid var(--dark);
+  border-radius: var(--radius); padding: 14px 18px; margin-bottom: 10px;
+}
+.booking-row.status-confirmada { border-left-color: #2b7bd6; }
+.booking-row.status-lista { border-left-color: #1d7a3e; }
+.booking-row.status-cancelada { opacity: 0.5; }
+.booking-row .time { display: grid; }
+.booking-row .time span, .booking-row .time small { color: var(--muted); font-size: 13px; }
+.booking-row .info { display: grid; gap: 2px; font-size: 14px; }
+.booking-row .info span { color: var(--muted); }
+.booking-row .actions { display: grid; gap: 8px; justify-items: end; }
+@media (max-width: 640px) {
+  .booking-row { grid-template-columns: 1fr; }
+  .booking-row .actions { justify-items: start; }
+}
