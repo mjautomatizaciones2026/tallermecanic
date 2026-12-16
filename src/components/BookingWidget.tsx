@@ -43,6 +43,7 @@ export function BookingWidget() {
   const [done, setDone] = useState<string | null>(null);
 
   const service = services.find((s) => s.id === serviceId)!;
+  const categories = Array.from(new Set(services.map((s) => s.category)));
   const today = startOfDay(new Date());
   const days = useMemo(() => Array.from({ length: 14 }, (_, i) => addDays(today, i)), [today.getTime()]);
 
@@ -67,8 +68,8 @@ export function BookingWidget() {
     phone.trim().length >= 6 &&
     (service.duration.kind === "days" ? win !== null : slot !== null);
 
-  function pickService(s: Service) {
-    setServiceId(s.id);
+  function pickService(id: string) {
+    setServiceId(id);
     setSlot(null);
     setDone(null);
   }
@@ -106,21 +107,23 @@ export function BookingWidget() {
   return (
     <div className="booking">
       <div className="booking-step">
-        <h3>1. Elige el servicio</h3>
-        <div className="service-grid">
-          {services.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              className={`service-card ${s.id === serviceId ? "is-active" : ""}`}
-              onClick={() => pickService(s)}
-            >
-              <strong>{s.name}</strong>
-              <span>{s.note}</span>
-              <em>{s.price}</em>
-            </button>
+        <h3>1. Elige la reparación</h3>
+        <select className="select" value={serviceId} onChange={(e) => pickService(e.target.value)}>
+          {categories.map((cat) => (
+            <optgroup key={cat} label={cat}>
+              {services
+                .filter((s) => s.category === cat)
+                .map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name} · {s.note}
+                  </option>
+                ))}
+            </optgroup>
           ))}
-        </div>
+        </select>
+        <p className="muted">
+          Tiempo orientativo: <strong>{service.note}</strong>. {service.price}
+        </p>
       </div>
 
       <div className="booking-step">

@@ -7,6 +7,7 @@
 
 export type Service = {
   id: string;
+  category: string;
   name: string;
   price: string;
   note: string;

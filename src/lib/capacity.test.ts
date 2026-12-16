@@ -53,7 +53,7 @@ describe("reparaciones de varios días", () => {
   it("no se puede empezar el lunes si el martes el único puesto ya está reservado", () => {
     const bookings: Booking[] = [{ bay: 0, start: at(tuesday, 8, 30), end: at(tuesday, 19, 0) }];
     expect(daysWindow(oneBay, bookings, 3, monday)).toBeNull();
-    expect(isDayAvailable(oneBay, bookings, { id: "r", name: "", price: "", note: "", duration: { kind: "days", days: 3 } }, monday)).toBe(false);
+    expect(isDayAvailable(oneBay, bookings, { id: "r", category: "x", name: "", price: "", note: "", duration: { kind: "days", days: 3 } }, monday)).toBe(false);
   });
 
   it("el sábado cuenta como día laborable con su horario corto", () => {
