@@ -35,8 +35,9 @@ function Page() {
         </div>
       </header>
 
-      <section className="hero" id="inicio" style={{ backgroundImage: "url(/workshop.png)" }}>
+      <section className="hero" id="inicio">
         <div className="hero-inner">
+          <div className="hero-text">
           <p className="eyebrow">{t("eyebrow", { city: shop.city })}</p>
           <h1>{t("hero_title")}</h1>
           <p className="hero-lead">{t("hero_lead")}</p>
@@ -46,6 +47,8 @@ function Page() {
               {t("btn_whatsapp")}
             </a>
           </div>
+          </div>
+          <img className="hero-photo" src="/workshop.png" alt={t("location_title")} />
         </div>
       </section>
 
