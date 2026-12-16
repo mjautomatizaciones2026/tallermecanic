@@ -40,7 +40,7 @@ function Page() {
         <img className="hero-photo" src="/workshop.png" alt={t("location_title")} />
         <div className="hero-inner">
           <div className="hero-text">
-          <p className="eyebrow">{t("eyebrow", { city: shop.city })}</p>
+          <p className="eyebrow">{t("eyebrow")}</p>
           <h1>{t("hero_title")}</h1>
           <p className="hero-lead">{t("hero_lead")}</p>
           <div className="hero-actions">
@@ -102,7 +102,6 @@ function Page() {
             />
           )}
         </div>
-        <img className="location-photo" src="/workshop.png" alt={t("location_title")} loading="lazy" />
       </section>
 
       <footer className="site-footer">
